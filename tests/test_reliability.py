@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.dtc.training import (
+from src.deesid.training import (
     compute_dynamic_thresholds,
     compute_reliability_mask,
     reliable_indices,

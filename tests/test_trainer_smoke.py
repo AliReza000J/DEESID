@@ -3,9 +3,9 @@ from pathlib import Path
 import numpy as np
 import tensorflow as tf
 
-from src.dtc.models import build_lstm_autoencoder
-from src.dtc.models.clustering import TSClusteringLayer
-from src.dtc.training.trainer import train
+from src.deesid.models import build_lstm_autoencoder
+from src.deesid.models.clustering import TSClusteringLayer
+from src.deesid.training.trainer import train
 
 
 def test_trainer_smoke(tmp_path):
@@ -64,7 +64,7 @@ def test_trainer_smoke(tmp_path):
             autoencoder.output,
             clustering_output,
         ],
-        name="DTC",
+        name="DEESID",
     )
 
     # --------------------------------------------------------------

@@ -2,7 +2,7 @@ from pathlib import Path
 
 import numpy as np
 
-from src.dtc.data import load_dataset
+from src.deesid.data import load_dataset
 
 
 def run_test_loader():

@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.dtc.models import build_lstm_autoencoder
+from src.deesid.models import build_lstm_autoencoder
 
 
 def test_lstm_autoencoder_shapes():

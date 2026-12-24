@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.dtc.evaluation.metrics import (
+from src.deesid.evaluation.metrics import (
     cluster_metrics,
     cluster_accuracy,
     cluster_purity,

@@ -2,11 +2,11 @@ from pathlib import Path
 
 import numpy as np
 
-from src.dtc.data import load_dataset
-from src.dtc.models import build_lstm_autoencoder
-from src.dtc.training.initialization import (
-    build_dtc_model,
-    initialize_dtc,
+from src.deesid.data import load_dataset
+from src.deesid.models import build_lstm_autoencoder
+from src.deesid.training.initialization import (
+    build_deesid_model,
+    initialize_deesid,
 )
 
 
@@ -47,10 +47,10 @@ def test_initialization_pharmacy():
     _ = autoencoder(X_test[:2], training=False)
 
     # ---------------------------------------------------------
-    # Build joint DTC model
+    # Build joint DEESID model
     # ---------------------------------------------------------
 
-    dtc_model = build_dtc_model(
+    deesid_model = build_deesid_model(
         autoencoder=autoencoder,
         encoder=encoder,
         n_clusters=n_clusters,
@@ -59,14 +59,14 @@ def test_initialization_pharmacy():
     )
 
     # Build clustering layer weights.
-    _ = dtc_model(X_test[:2], training=False)
+    _ = deesid_model(X_test[:2], training=False)
 
     # ---------------------------------------------------------
     # K-Means initialization
     # ---------------------------------------------------------
 
-    cluster_centers, cluster_labels, kmeans = initialize_dtc(
-        model=dtc_model,
+    cluster_centers, cluster_labels, kmeans = initialize_deesid(
+        model=deesid_model,
         encoder=encoder,
         X_train=X_test,
         n_clusters=n_clusters,
@@ -88,7 +88,7 @@ def test_initialization_pharmacy():
     # ---------------------------------------------------------
 
     model_centers = (
-        dtc_model
+        deesid_model
         .get_layer("TSClustering")
         .get_weights()[0]
     )
@@ -146,10 +146,10 @@ def test_initialization_pharmacy():
     )
 
     # ---------------------------------------------------------
-    # Verify DTC model outputs
+    # Verify DEESID model outputs
     # ---------------------------------------------------------
 
-    reconstruction, q = dtc_model(
+    reconstruction, q = deesid_model(
         X_test[:8],
         training=False,
     )

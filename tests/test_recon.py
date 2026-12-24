@@ -1,7 +1,7 @@
 import numpy as np
 import tensorflow as tf
 
-from src.dtc.losses.reconstruction import reconstruction_loss
+from src.deesid.losses.reconstruction import reconstruction_loss
 
 
 def test_reconstruction_loss():

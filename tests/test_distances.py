@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.dtc.distances import (
+from src.deesid.distances import (
     cid_distance_matrix,
     complexity_estimate,
     cid_distance,

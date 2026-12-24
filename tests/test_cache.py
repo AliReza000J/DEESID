@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.dtc.distances.cache import precompute_distances
+from src.deesid.distances.cache import precompute_distances
 
 
 def test_cache():

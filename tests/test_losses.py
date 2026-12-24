@@ -1,7 +1,7 @@
 import numpy as np
 import tensorflow as tf
 
-from src.dtc.losses import (
+from src.deesid.losses import (
     reconstruction_loss,
     latent_similarity,
     distance_to_similarity,

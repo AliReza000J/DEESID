@@ -1,7 +1,7 @@
 import numpy as np
 import tensorflow as tf
 
-from src.dtc.models import (
+from src.deesid.models import (
     build_lstm_autoencoder,
     TSClusteringLayer,
 )
