@@ -6,14 +6,14 @@ from typing import Callable
 import numpy as np
 import tensorflow as tf
 
-from src.dtc.losses import (
+from src.deesid.losses import (
     reliable_clustering_loss,
     target_distribution,
     reconstruction_loss,
     latent_similarity,
     smooth_l1,
 )
-from src.dtc.training import (
+from src.deesid.training import (
     compute_dynamic_thresholds,
     compute_reliability_mask,
 )
@@ -38,7 +38,7 @@ def train(
     evaluate_fn: Callable | None = None,
 ) -> dict:
     """
-    Train the DTC model using precomputed CID and SBD distance matrices.
+    Train the DEESID model using precomputed CID and SBD distance matrices.
 
     The training objective is:
 
@@ -58,14 +58,14 @@ def train(
     Parameters
     ----------
     model:
-        DTC model returning:
+        DEESID model returning:
             reconstruction_output, clustering_output
 
     encoder:
         Encoder model returning the latent representation.
 
     optimizer:
-        TensorFlow optimizer used for joint DTC training.
+        TensorFlow optimizer used for joint DEESID training.
 
     X_train:
         Training data with shape (N, T, 1).
@@ -195,13 +195,13 @@ def train(
 
     if not isinstance(dummy_output, (tuple, list)):
         raise ValueError(
-            "The DTC model must return reconstruction and "
+            "The DEESID model must return reconstruction and "
             "clustering outputs."
         )
 
     if len(dummy_output) != 2:
         raise ValueError(
-            "The DTC model must return exactly two outputs: "
+            "The DEESID model must return exactly two outputs: "
             "reconstruction and clustering."
         )
 
@@ -248,7 +248,7 @@ def train(
     # ==================================================================
     # Important:
     # The optimizer used here should be a fresh optimizer instance
-    # for joint DTC training, because the clustering layer introduces
+    # for joint DEESID training, because the clustering layer introduces
     # additional trainable variables after autoencoder pretraining.
     optimizer.build(
         model.trainable_variables
@@ -537,13 +537,12 @@ def train(
                 )
 
                 # ------------------------------------------------------
-                # Final DTC objective
+                # Final DEESID objective
                 # ------------------------------------------------------
                 total_loss = (
                     0.1 * loss_reconstruction
                     + 0.1 * loss_clustering
-                    + loss_sbd
-                    + loss_cid
+                    + (loss_sbd + loss_cid)
                 )
 
             # ==========================================================
@@ -673,7 +672,7 @@ def train(
                 y_true=None,
                 cid_matrix=cid_matrix,
                 sbd_matrix=sbd_matrix,
-                method="DTC",
+                method="DEESID",
                 save=False,
             )
 

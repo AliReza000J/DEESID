@@ -2,6 +2,7 @@ numpy
 pandas
 scipy
 scikit-learn
+pyclustering
 tensorflow
 tqdm
 

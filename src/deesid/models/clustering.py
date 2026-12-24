@@ -7,12 +7,12 @@ from tensorflow.keras.layers import Layer
 
 class TSClusteringLayer(Layer):
     """
-    DEC-style clustering layer used by the DTC model.
+    DEC-style clustering layer used by the DEESID model.
 
     The layer maps latent representations to soft cluster assignments using
     Student's t-distribution.
 
-    For the final DTC configuration, Euclidean distance is used:
+    For the final DEESID configuration, Euclidean distance is used:
 
         d_ik = ||z_i - mu_k||_2
 
@@ -63,7 +63,7 @@ class TSClusteringLayer(Layer):
 
         if dist_metric != "eucl":
             raise ValueError(
-                "The final DTC implementation uses Euclidean distance. "
+                "The final DEESID implementation uses Euclidean distance. "
                 f"Received dist_metric={dist_metric!r}."
             )
 

@@ -4,10 +4,10 @@ import numpy as np
 import tensorflow as tf
 from sklearn.cluster import KMeans
 
-from src.dtc.models import TSClusteringLayer
+from src.deesid.models import TSClusteringLayer
 
 
-def build_dtc_model(
+def build_deesid_model(
     autoencoder: tf.keras.Model,
     encoder: tf.keras.Model,
     n_clusters: int,
@@ -15,7 +15,7 @@ def build_dtc_model(
     dist_metric: str = "eucl",
 ) -> tf.keras.Model:
     """
-    Build the joint DTC model from a pretrained autoencoder and encoder.
+    Build the joint DEESID model from a pretrained autoencoder and encoder.
 
     The resulting model has two outputs:
 
@@ -38,7 +38,7 @@ def build_dtc_model(
     Returns
     -------
     tf.keras.Model
-        Joint DTC model with outputs:
+        Joint DEESID model with outputs:
         [reconstruction, q].
     """
 
@@ -87,7 +87,7 @@ def build_dtc_model(
     )(encoder.output)
 
     # ---------------------------------------------------------
-    # Joint DTC model
+    # Joint DEESID model
     #
     # Output 0: reconstruction
     # Output 1: soft assignments q
@@ -99,7 +99,7 @@ def build_dtc_model(
             autoencoder.output,
             clustering_layer,
         ],
-        name="DTC",
+        name="DEESID",
     )
 
     return model
@@ -141,7 +141,7 @@ def initialize_cluster_centers(
     -----
     K-Means is used only to initialize the embedded cluster
     centers. These centers are subsequently trainable in the
-    joint DTC model.
+    joint DEESID model.
     """
 
     X_train = np.asarray(X_train)
@@ -257,7 +257,7 @@ def set_cluster_centers(
     Parameters
     ----------
     model:
-        Joint DTC model containing a layer named 'TSClustering'.
+        Joint DEESID model containing a layer named 'TSClustering'.
     cluster_centers:
         Array with shape (n_clusters, latent_dim).
     """
@@ -301,7 +301,7 @@ def set_cluster_centers(
     )
 
 
-def initialize_dtc(
+def initialize_deesid(
     model: tf.keras.Model,
     encoder: tf.keras.Model,
     X_train: np.ndarray,
@@ -310,7 +310,7 @@ def initialize_dtc(
     n_init: int = 10,
 ) -> tuple[np.ndarray, np.ndarray, KMeans]:
     """
-    Run the complete DTC cluster initialization procedure.
+    Run the complete DEESID cluster initialization procedure.
 
     This performs:
 

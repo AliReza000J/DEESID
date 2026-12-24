@@ -9,7 +9,7 @@ def compute_dynamic_thresholds(
     total_epochs: int,
 ) -> tuple[float, float]:
     """
-    Compute the dynamic reliability thresholds used by DTC.
+    Compute the dynamic reliability thresholds used by DEESID.
 
     The original training procedure uses:
 

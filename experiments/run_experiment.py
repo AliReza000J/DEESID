@@ -14,16 +14,16 @@ import math
 import numpy as np
 import tensorflow as tf
 
-from src.dtc.data import load_dataset
-from src.dtc.distances.cache import precompute_distances
-from src.dtc.models import build_lstm_autoencoder
-from src.dtc.training.initialization import (
-    build_dtc_model,
-    initialize_dtc,
+from src.deesid.data import load_dataset
+from src.deesid.distances.cache import precompute_distances
+from src.deesid.models import build_lstm_autoencoder
+from src.deesid.training.initialization import (
+    build_deesid_model,
+    initialize_deesid,
 )
-from src.dtc.training.pretrain import pretrain
-from src.dtc.training.trainer import train
-from src.dtc.evaluation.metrics import evaluate_clustering
+from src.deesid.training.pretrain import pretrain
+from src.deesid.training.trainer import train
+from src.deesid.evaluation.metrics import evaluate_clustering
 
 
 # ============================================================
@@ -65,7 +65,7 @@ PRETRAINED_CHECKPOINT = Path(
 )
 
 # If True, skip pretraining and load PRETRAINED_CHECKPOINT.
-USE_PRETRAINED = True
+USE_PRETRAINED = False
 
 
 # ============================================================
@@ -146,7 +146,7 @@ def replace_nan_with_none(obj):
 def main():
 
     print("=" * 72)
-    print("DTC End-to-End Experiment")
+    print("DEESID End-to-End Experiment")
     print("=" * 72)
 
     print(f"Dataset:        {DATASET_NAME}")
@@ -289,14 +289,14 @@ def main():
         print("Pretraining finished.")
 
     # ========================================================
-    # 5. Build DTC + KMeans initialization
+    # 5. Build DEESID + KMeans initialization
     # ========================================================
 
     print("\n" + "=" * 72)
-    print("[5/8] Building DTC and initializing cluster centers")
+    print("[5/8] Building DEESID and initializing cluster centers")
     print("=" * 72)
 
-    dtc_model = build_dtc_model(
+    deesid_model = build_deesid_model(
         autoencoder=autoencoder,
         encoder=encoder,
         n_clusters=N_CLUSTERS,
@@ -305,13 +305,13 @@ def main():
     )
 
     # Build all model variables before KMeans initialization.
-    _ = dtc_model(
+    _ = deesid_model(
         X_train[:2],
         training=False,
     )
 
-    cluster_centers, initial_labels, kmeans = initialize_dtc(
-        model=dtc_model,
+    cluster_centers, initial_labels, kmeans = initialize_deesid(
+        model=deesid_model,
         encoder=encoder,
         X_train=X_train,
         n_clusters=N_CLUSTERS,
@@ -348,11 +348,11 @@ def main():
     )
 
     # ========================================================
-    # 6. Joint DTC training
+    # 6. Joint DEESID training
     # ========================================================
 
     print("\n" + "=" * 72)
-    print("[6/8] Joint DTC training")
+    print("[6/8] Joint DEESID training")
     print("=" * 72)
 
     # IMPORTANT:
@@ -362,7 +362,7 @@ def main():
     )
 
     history = train(
-        model=dtc_model,
+        model=deesid_model,
         encoder=encoder,
         optimizer=train_optimizer,
         X_train=X_train,
@@ -402,7 +402,7 @@ def main():
     print("[7/8] Final inference")
     print("=" * 72)
 
-    _, q = dtc_model.predict(
+    _, q = deesid_model.predict(
         X_train,
         verbose=0,
     )
@@ -412,7 +412,7 @@ def main():
         verbose=0,
     )
 
-    clustering_layer = dtc_model.get_layer("TSClustering")
+    clustering_layer = deesid_model.get_layer("TSClustering")
     
     final_cluster_centers = (
         clustering_layer.cluster_centers
@@ -496,7 +496,7 @@ def main():
         sbd_matrix=sbd_matrix,
         euclidean_matrix=euclidean_matrix,
         y_true=None,
-        method="Proposed DTC",
+        method="Proposed DEESID",
         save=True,
         save_path=RESULT_DIR / "eval.json",
     )

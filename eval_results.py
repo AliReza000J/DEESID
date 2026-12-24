@@ -1,7 +1,7 @@
 import numpy as np
 from pathlib import Path
 
-from src.dtc.evaluation.metrics import evaluate_clustering
+from src.deesid.evaluation.metrics import evaluate_clustering
 
 
 RESULT_DIR = Path("results/pharmacy")
@@ -28,7 +28,7 @@ eval_results = evaluate_clustering(
     sbd_matrix=sbd_mat,
     euclidean_matrix=euclidean_mat,
     y_true=None,
-    method="Proposed DTC",
+    method="Proposed DEESID",
     save=True,
     save_path=RESULT_DIR / "eval.json",
 )

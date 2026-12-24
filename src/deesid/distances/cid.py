@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 
 
-def complexity_estimate(series: np.ndarray) -> float:
+def complexity_estimate(series: np.ndarray, eps: float = 1e-9) -> float:
     """
     Compute the complexity estimate of a univariate time series.
 
@@ -24,7 +24,7 @@ def complexity_estimate(series: np.ndarray) -> float:
             f"Expected a 1D time series, got shape {series.shape}."
         )
 
-    return float(np.sqrt(np.sum(np.diff(series) ** 2)))
+    return float(np.sqrt(np.sum(np.diff(series) ** 2) + eps))
 
 
 def cid_distance(
@@ -35,7 +35,7 @@ def cid_distance(
     Compute the Complexity-Invariant Distance (CID).
 
     This implementation reproduces the CID formulation used by the
-    final DTC implementation in the original notebook.
+    final DEESID implementation in the original notebook.
 
     Parameters
     ----------

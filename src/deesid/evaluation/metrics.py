@@ -6,7 +6,6 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 from sklearn.metrics import (
-    accuracy_score,
     adjusted_rand_score,
     calinski_harabasz_score,
     fowlkes_mallows_score,
@@ -505,55 +504,27 @@ def evaluate_clustering(
     sbd_matrix: np.ndarray | None = None,
     euclidean_matrix: np.ndarray | None = None,
     y_true: np.ndarray | None = None,
-    method: str = "DTC",
+    method: str = "DEESID",
     save: bool = False,
     save_path: Path | None = None
 ) -> dict[str, float | str]:
     """
-    Evaluate a clustering solution.
-
-    Internal metrics are always computed when their required
-    inputs are available.
-
-    External metrics are computed only when ground-truth
-    labels are provided through ``y_true``.
+    Evaluate a clustering solution safely without mutating input arrays.
     """
-    features = np.asarray(
-        features,
-        dtype=np.float64,
-    )
-
-    labels = np.asarray(
-        labels,
-        dtype=np.int64,
-    )
+    features = np.asarray(features, dtype=np.float64)
+    labels = np.asarray(labels, dtype=np.int64)
 
     if features.ndim != 2:
-        raise ValueError(
-            "features must have shape (n_samples, latent_dim)."
-        )
-
+        raise ValueError("features must have shape (n_samples, latent_dim).")
     if features.shape[0] != labels.size:
-        raise ValueError(
-            "features and labels must contain the same "
-            "number of samples."
-        )
-
+        raise ValueError("features and labels must contain the same number of samples.")
     if features.shape[0] == 0:
-        raise ValueError(
-            "features and labels must not be empty."
-        )
+        raise ValueError("features and labels must not be empty.")
 
     num_clusters = np.unique(labels).size
 
-    # -----------------------------------------------------------------
-    # Result schema
-    # -----------------------------------------------------------------
-
     results: dict[str, float | str] = {
         "Method": method,
-
-        # External metrics
         "ARI": np.nan,
         "NMI": np.nan,
         "Accuracy": np.nan,
@@ -561,8 +532,6 @@ def evaluate_clustering(
         "Precision": np.nan,
         "Recall": np.nan,
         "F1_Mallows": np.nan,
-
-        # Internal metrics
         "Sil_CID": -1.0,
         "Sil_SBD": -1.0,
         "Sil_EUCL": -1.0,
@@ -571,115 +540,54 @@ def evaluate_clustering(
     }
 
     # -----------------------------------------------------------------
-    # Internal metrics
+    # Internal metrics (Safe from In-place mutation)
     # -----------------------------------------------------------------
-    
     if num_clusters > 1:
-
         if cid_matrix is not None:
-            np.fill_diagonal(cid_matrix, 0)
-            results["Sil_CID"] = silhouette_precomputed(
-                cid_matrix,
-                labels,
-            )
+            cid_safe = cid_matrix.copy()
+            np.fill_diagonal(cid_safe, 0.0)
+            results["Sil_CID"] = silhouette_precomputed(cid_safe, labels)
 
         if sbd_matrix is not None:
-            np.fill_diagonal(sbd_matrix, 0)
-            results["Sil_SBD"] = silhouette_precomputed(
-                sbd_matrix,
-                labels,
-            )
+            sbd_safe = sbd_matrix.copy()
+            np.fill_diagonal(sbd_safe, 0.0)
+            results["Sil_SBD"] = silhouette_precomputed(sbd_safe, labels)
 
         if euclidean_matrix is not None:
-            np.fill_diagonal(euclidean_matrix, 0)
-            results["Sil_EUCL"] = silhouette_precomputed(
-                euclidean_matrix,
-                labels,
-            )
+            eucl_safe = euclidean_matrix.copy()
+            np.fill_diagonal(eucl_safe, 0.0)
+            results["Sil_EUCL"] = silhouette_precomputed(eucl_safe, labels)
 
-        results["Sil_Feature"] = silhouette_features(
-            features,
-            labels,
-        )
-
-        results["CH_Score"] = calinski_harabasz(
-            features,
-            labels,
-        )
+        results["Sil_Feature"] = silhouette_features(features, labels)
+        results["CH_Score"] = calinski_harabasz(features, labels)
 
     # -----------------------------------------------------------------
     # External metrics
     # -----------------------------------------------------------------
-
     if y_true is not None:
+        y_true = np.asarray(y_true, dtype=np.int64)
+        external = cluster_metrics(y_true, labels)
 
-        y_true = np.asarray(
-            y_true,
-            dtype=np.int64,
-        )
-
-        if y_true.ndim != 1:
-            raise ValueError(
-                "y_true must be one-dimensional."
-            )
-
-        if y_true.size != labels.size:
-            raise ValueError(
-                "y_true and labels must contain the same "
-                "number of samples."
-            )
-
-        external = cluster_metrics(
-            y_true,
-            labels,
-        )
-
-        results["ARI"] = float(
-            external["rand_index"]
-        )
-
-        results["NMI"] = float(
-            normalized_mutual_info_score(
-                y_true,
-                labels,
-            )
-        )
-
-        results["Accuracy"] = float(
-            external["accuracy"]
-        )
-
-        results["Purity"] = cluster_purity(
-            y_true,
-            labels,
-        )
-
-        results["Precision"] = float(
-            external["precision"]
-        )
-
-        results["Recall"] = float(
-            external["recall"]
-        )
-
-        results["F1_Mallows"] = float(
-            external["fowlkes_mallows_index"]
-        )
+        results["ARI"] = float(external["rand_index"])
+        results["NMI"] = float(normalized_mutual_info_score(y_true, labels))
+        results["Accuracy"] = float(external["accuracy"])
+        results["Purity"] = cluster_purity(y_true, labels)
+        results["Precision"] = float(external["precision"])
+        results["Recall"] = float(external["recall"])
+        results["F1_Mallows"] = float(external["fowlkes_mallows_index"])
 
     # -----------------------------------------------------------------
-    # Save Results to JSON
+    # Save Results
     # -----------------------------------------------------------------
     if save:
         if save_path is None:
             raise ValueError("save_path must be provided when save is True.")
-        
         save_path.parent.mkdir(parents=True, exist_ok=True)
         
         clean_results = {
             k: (None if isinstance(v, float) and np.isnan(v) else v)
             for k, v in results.items()
         }
-        
         with open(save_path, "w", encoding="utf-8") as f:
             json.dump(clean_results, f, indent=4, ensure_ascii=False)
 

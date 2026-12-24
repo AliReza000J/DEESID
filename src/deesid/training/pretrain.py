@@ -7,8 +7,8 @@ import tensorflow as tf
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 
-from src.dtc.losses import reconstruction_loss
-from src.dtc.losses import (
+from src.deesid.losses import reconstruction_loss
+from src.deesid.losses import (
     distance_to_similarity,
     latent_similarity,
     smooth_l1,

@@ -4,10 +4,10 @@ from .reliability import (
     reliable_indices,
 )
 from .initialization import (
-    build_dtc_model,
+    build_deesid_model,
     initialize_cluster_centers,
     set_cluster_centers,
-    initialize_dtc,
+    initialize_deesid,
 )
 from .pretrain import pretrain
 from .trainer import train
@@ -18,8 +18,8 @@ __all__ = [
     "reliable_indices",
     "pretrain",
     "train",
-    "build_dtc_model",
+    "build_deesid_model",
     "initialize_cluster_centers",
     "set_cluster_centers",
-    "initialize_dtc",
+    "initialize_deesid",
 ]

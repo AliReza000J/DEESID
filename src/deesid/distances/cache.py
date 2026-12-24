@@ -7,8 +7,8 @@ import time
 
 import numpy as np
 
-from src.dtc.distances.cid import cid_distance_matrix
-from src.dtc.distances.sbd import sbd_distance_matrix
+from src.deesid.distances.cid import cid_distance_matrix
+from src.deesid.distances.sbd import sbd_distance_matrix
 
 
 CACHE_VERSION = "1"
@@ -25,7 +25,7 @@ def _validate_input(X: np.ndarray) -> np.ndarray:
 
     if X.shape[2] != 1:
         raise ValueError(
-            "The current DTC pipeline expects univariate time series "
+            "The current DEESID pipeline expects univariate time series "
             f"with one channel, got {X.shape[2]} channels."
         )
 

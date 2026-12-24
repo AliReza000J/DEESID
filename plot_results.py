@@ -6,12 +6,12 @@ import seaborn as sns
 from sklearn.manifold import TSNE
 import umap.umap_ as umap
 
-from src.dtc.data.loader import load_dataset
+from src.deesid.data.loader import load_dataset
 
 # =====================================================================
 # 1. UMAP & t-SNE Visualization Function
 # =====================================================================
-def plot_tsne_umap(features, labels, n_clusters, method_name="DTC"):
+def plot_tsne_umap(features, labels, n_clusters, method_name="DEESID"):
     """
     Plots t-SNE and UMAP representations of the data side-by-side.
     """
@@ -55,7 +55,7 @@ def plot_tsne_umap(features, labels, n_clusters, method_name="DTC"):
 # =====================================================================
 # 2. Cluster Prototypes & Centroid Comparison Function
 # =====================================================================
-def plot_cluster_prototypes(X, labels, n_clusters, method_name="Proposed DTC", save_path=None):
+def plot_cluster_prototypes(X, labels, n_clusters, method_name="Proposed DEESID", save_path=None):
     
     sns.set_style("whitegrid")
     palette = sns.color_palette("tab10", n_clusters)
@@ -180,7 +180,7 @@ X_RAW  = X_train.astype('float')
 # Shape should be (Num_Samples, Feature_Dim)
 LATENT_FEATURES = np.load(RESULT_DIR / "features_final.npy")
 
-METHOD_NAME = "Proposed DTC"
+METHOD_NAME = "Proposed DEESID"
 
 # Run UMAP and t-SNE
 plot_tsne_umap(LATENT_FEATURES, LABELS, N_CLUSTERS, method_name=METHOD_NAME)

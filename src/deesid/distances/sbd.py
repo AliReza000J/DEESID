@@ -1,4 +1,4 @@
-# src/dtc/distances/sbd.py
+# src/deesid/distances/sbd.py
 from __future__ import annotations
 
 import os
