@@ -2,8 +2,9 @@
 __pycache__/
 *.py[cod]
 *.so
+*.egg-info/
 
-# Virtual environment
+# Virtual environments
 .venv/
 venv/
 env/
@@ -13,24 +14,26 @@ env/
 .ipynb_checkpoints/
 
 # Data
-data/raw/*
-data/processed/*
+data/
+
+# External dependencies
+MTSDistEval/
 
 # Cache
-cache/*
+cache/
 
-# Results
-results/*
+# Experiment results
+results/
 
-# OS
+# Operating system
 .DS_Store
+__MACOSX/
 
 # IDE
 .vscode/
 .idea/
 
-# Python packaging
-*.egg-info/
+# Build artifacts
 dist/
 build/
 
